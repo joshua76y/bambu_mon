@@ -1,7 +1,6 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import {
   AppBar,
-  Badge,
   Box,
   BottomNavigation,
   BottomNavigationAction,
@@ -30,8 +29,21 @@ import KioskApp from './kiosk/KioskApp';
 // Detect kiosk mode from URL param or localStorage
 function isKioskMode() {
   const params = new URLSearchParams(window.location.search);
+  // ?kiosk=0 explicitly disables kiosk mode (overrides localStorage)
+  if (params.get('kiosk') === '0') {
+    localStorage.removeItem('bambu-kiosk');
+    return false;
+  }
   if (params.get('kiosk') === '1') return true;
   return localStorage.getItem('bambu-kiosk') === '1';
+}
+
+// Exit kiosk mode: clear localStorage + reload without kiosk param
+function exitKioskMode() {
+  localStorage.removeItem('bambu-kiosk');
+  const url = new URL(window.location);
+  url.searchParams.delete('kiosk');
+  window.location.href = url.toString();
 }
 
 export default function App() {
@@ -45,7 +57,7 @@ export default function App() {
 
   // If kiosk mode, render fullscreen kiosk UI
   if (kiosk) {
-    return <KioskApp />;
+    return <KioskApp onExitKiosk={exitKioskMode} />;
   }
 
   // Change language

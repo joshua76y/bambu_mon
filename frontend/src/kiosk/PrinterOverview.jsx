@@ -1,8 +1,9 @@
 import React from 'react';
-import { Box, Typography, Chip } from '@mui/material';
+import { Box, Typography, Chip, IconButton } from '@mui/material';
 import SignalWifiStatusbar4BarIcon from '@mui/icons-material/SignalWifiStatusbar4Bar';
 import SignalWifiOffIcon from '@mui/icons-material/SignalWifiOff';
 import CloudIcon from '@mui/icons-material/Cloud';
+import CloseFullscreenIcon from '@mui/icons-material/CloseFullscreen';
 
 // Status colors
 const STATUS_COLORS = {
@@ -28,7 +29,7 @@ function toTimeStr(seconds) {
   return h > 0 ? `${h}h${m}m` : `${m}m`;
 }
 
-export default function PrinterOverview({ printers, connected, onPrinterClick }) {
+export default function PrinterOverview({ printers, connected, onPrinterClick, onExitKiosk }) {
   const entries = Object.entries(printers);
   const serials = Object.keys(printers);
 
@@ -84,9 +85,19 @@ export default function PrinterOverview({ printers, connected, onPrinterClick })
         <Typography sx={{ fontSize: '1.1rem', fontWeight: 600, flexGrow: 1 }}>
           Bambu Monitor
         </Typography>
-        <Typography sx={{ fontSize: '0.8rem', color: connected ? '#4CAF50' : '#f44336' }}>
+        <Typography sx={{ fontSize: '0.8rem', color: connected ? '#4CAF50' : '#f44336', mr: 1 }}>
           {serials.length}台 {connected ? '在线' : '离线'}
         </Typography>
+        {onExitKiosk && (
+          <IconButton
+            onClick={onExitKiosk}
+            size="small"
+            sx={{ color: '#666', '&:hover': { color: '#fff' } }}
+            title="退出Kiosk模式"
+          >
+            <CloseFullscreenIcon sx={{ fontSize: 18 }} />
+          </IconButton>
+        )}
       </Box>
 
       {/* 2-column grid of printer cards */}

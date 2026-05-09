@@ -5,7 +5,7 @@ import PrinterKioskDetail from './PrinterKioskDetail';
 
 const WS_URL = `ws://${window.location.host}/ws`;
 
-export default function KioskApp() {
+export default function KioskApp({ onExitKiosk }) {
   const [printers, setPrinters] = useState({});
   const [connected, setConnected] = useState(false);
   const [activeSerial, setActiveSerial] = useState(null);
@@ -79,6 +79,7 @@ export default function KioskApp() {
       printers={printers}
       connected={connected}
       onPrinterClick={(serial) => setActiveSerial(serial)}
+      onExitKiosk={onExitKiosk}
     />
   );
 }
