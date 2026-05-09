@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AppBar,
   Badge,
@@ -16,6 +16,7 @@ import NotificationsIcon from '@mui/icons-material/Notifications';
 import LanguageIcon from '@mui/icons-material/Language';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
+import PhoneIphoneIcon from '@mui/icons-material/PhoneIphone';
 
 import i18n from './i18n';
 import Dashboard from './components/Dashboard';
@@ -24,14 +25,28 @@ import PrinterSetup from './components/PrinterSetup';
 import PrintHistory from './components/PrintHistory';
 import NotificationSettings from './components/NotificationSettings';
 import usePrinterData from './hooks/usePrinterData';
+import KioskApp from './kiosk/KioskApp';
+
+// Detect kiosk mode from URL param or localStorage
+function isKioskMode() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('kiosk') === '1') return true;
+  return localStorage.getItem('bambu-kiosk') === '1';
+}
 
 export default function App() {
   const [view, setView] = useState('overall');
   const [selectedSerial, setSelectedSerial] = useState(null);
   const [langAnchor, setLangAnchor] = useState(null);
+  const [kiosk, setKiosk] = useState(isKioskMode);
   const { printers, connected, error } = usePrinterData();
 
   const t = (key) => i18n.t(key);
+
+  // If kiosk mode, render fullscreen kiosk UI
+  if (kiosk) {
+    return <KioskApp />;
+  }
 
   // Change language
   const changeLanguage = (lng) => {
@@ -40,9 +55,19 @@ export default function App() {
     setLangAnchor(null);
   };
 
+  // Toggle kiosk mode
+  const toggleKiosk = (enable) => {
+    if (enable) {
+      localStorage.setItem('bambu-kiosk', '1');
+      setKiosk(true);
+    } else {
+      localStorage.removeItem('bambu-kiosk');
+      setKiosk(false);
+    }
+  };
+
   // View switching
   const handleViewChange = (event, newView) => {
-    // Support numeric (BottomNav) and string values
     const viewMap = { 0: 'overall', 1: 'settings', 2: 'history', 3: 'notifications' };
     const nextView = viewMap[newView] || newView;
     setView(nextView);
@@ -79,7 +104,12 @@ export default function App() {
           />
         );
       case 'settings':
-        return <PrinterSetup />;
+        return (
+          <PrinterSetup
+            onKioskToggle={() => toggleKiosk(true)}
+            kioskEnabled={false}
+          />
+        );
       case 'history':
         return <PrintHistory printers={printers} />;
       case 'notifications':
@@ -97,6 +127,14 @@ export default function App() {
           <Typography variant="h6" sx={{ flexGrow: 1, fontWeight: 600 }}>
             Bambu Monitor
           </Typography>
+          {/* Kiosk toggle button */}
+          <IconButton
+            color="inherit"
+            onClick={() => toggleKiosk(true)}
+            title={t('kiosk.title')}
+          >
+            <PhoneIphoneIcon />
+          </IconButton>
           <IconButton
             color="inherit"
             onClick={(e) => setLangAnchor(e.currentTarget)}

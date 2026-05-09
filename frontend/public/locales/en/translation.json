@@ -102,5 +102,43 @@
   "lang": {
     "switchToEn": "EN",
     "switchToZh": "中文"
+  },
+  "cloud": {
+    "title": "Bambu Cloud",
+    "loginTitle": "Add Printer via Bambu Cloud",
+    "email": "Email",
+    "password": "Password",
+    "region": "Region",
+    "regionChina": "China",
+    "regionGlobal": "Global",
+    "login": "Login",
+    "loggingIn": "Logging in...",
+    "codeTitle": "Enter Verification Code",
+    "codePlaceholder": "Enter the code sent to your email",
+    "verifyCode": "Verify",
+    "requestCode": "Send Code",
+    "codeSent": "Code sent",
+    "tfaTitle": "Two-Factor Auth",
+    "tfaPlaceholder": "Enter 2FA code",
+    "verifyTfa": "Verify 2FA",
+    "selectPrinter": "Select a printer to add",
+    "addToLocal": "Add to Local",
+    "noDevices": "No printers linked to this account",
+    "loginFailed": "Login failed",
+    "authExpired": "Auth expired, please login again",
+    "addSuccess": "Printer added via cloud",
+    "addFailed": "Add failed"
+  },
+  "kiosk": {
+    "title": "Kiosk Mode",
+    "enable": "Enable Kiosk Mode",
+    "disable": "Exit Kiosk Mode",
+    "description": "Fullscreen touch mode for 5\" display",
+    "reboot": "Reboot",
+    "pause": "Pause",
+    "resume": "Resume",
+    "stop": "Stop",
+    "light": "Light",
+    "noCamera": "Camera not available in cloud mode"
   }
 }

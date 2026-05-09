@@ -27,7 +27,11 @@ SPEED_FASTEST = 3
 
 
 class PrinterClient:
-    """Manages a single MQTT connection to a Bambu Lab printer."""
+    """Manages a single MQTT connection to a Bambu Lab printer.
+
+    Supports both local LAN mode (direct connection) and cloud mode
+    (via Bambu Lab MQTT broker).
+    """
 
     def __init__(
         self,
@@ -35,11 +39,19 @@ class PrinterClient:
         ip: str,
         access_code: str,
         callback: Optional[Callable[[str, dict], None]] = None,
+        cloud_mode: bool = False,
+        cloud_host: Optional[str] = None,
+        cloud_username: Optional[str] = None,
+        cloud_token: Optional[str] = None,
     ):
         self.serial = serial
         self.ip = ip
         self.access_code = access_code
         self.callback = callback
+        self.cloud_mode = cloud_mode
+        self.cloud_host = cloud_host
+        self.cloud_username = cloud_username
+        self.cloud_token = cloud_token
         self.status: Dict[str, Any] = {}
         self._connected = False
         self._stop = False
@@ -51,7 +63,16 @@ class PrinterClient:
             client_id=f"bambu-monitor-{serial}",
             protocol=mqtt.MQTTv311,
         )
-        self._client.username_pw_set(MQTT_USER, access_code)
+
+        if cloud_mode:
+            # Cloud MQTT: use cloud username + token
+            mqtt_user = cloud_username or MQTT_USER
+            mqtt_pass = cloud_token or access_code
+            self._client.username_pw_set(mqtt_user, mqtt_pass)
+        else:
+            # Local LAN mode: standard bblp + access_code
+            self._client.username_pw_set(MQTT_USER, access_code)
+
         self._client.tls_set(
             cert_reqs=ssl.CERT_NONE,
         )
@@ -68,10 +89,13 @@ class PrinterClient:
     def _run(self):
         while not self._stop:
             try:
+                host = self.cloud_host if self.cloud_mode else self.ip
+                mode_label = "cloud" if self.cloud_mode else "local"
                 logger.info(
-                    "Connecting to printer %s at %s:%d", self.serial, self.ip, MQTT_PORT
+                    "Connecting to printer %s via %s at %s:%d",
+                    self.serial, mode_label, host, MQTT_PORT
                 )
-                self._client.connect(self.ip, MQTT_PORT, keepalive=KEEPALIVE)
+                self._client.connect(host, MQTT_PORT, keepalive=KEEPALIVE)
                 self._client.loop_forever(timeout=1.0)
             except Exception as e:
                 logger.warning(
@@ -341,6 +365,11 @@ class PrinterClient:
     def connected(self) -> bool:
         with self._lock:
             return self._connected
+
+    @property
+    def mode(self) -> str:
+        """Return 'cloud' if connected via cloud MQTT, 'local' otherwise."""
+        return "cloud" if self.cloud_mode else "local"
 
     def disconnect(self):
         """Disconnect from the printer."""

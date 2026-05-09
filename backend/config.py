@@ -35,12 +35,26 @@ class Config:
         if "printers" not in self._data:
             self._data["printers"] = []
 
-    def add_printer(self, name: str, serial: str, ip: str, access_code: str) -> dict:
+    def add_printer(
+        self,
+        name: str,
+        serial: str,
+        ip: str,
+        access_code: str,
+        cloud_mode: bool = False,
+        cloud_host: str = "",
+    ) -> dict:
         self._ensure_printers_list()
         # Check for existing printer with same serial
         for p in self._data["printers"]:
             if p["serial"] == serial:
-                p.update({"name": name, "ip": ip, "access_code": access_code})
+                p.update({
+                    "name": name,
+                    "ip": ip,
+                    "access_code": access_code,
+                    "cloud_mode": cloud_mode,
+                    "cloud_host": cloud_host,
+                })
                 self._save()
                 return p
         printer = {
@@ -48,6 +62,8 @@ class Config:
             "serial": serial,
             "ip": ip,
             "access_code": access_code,
+            "cloud_mode": cloud_mode,
+            "cloud_host": cloud_host,
         }
         self._data["printers"].append(printer)
         self._save()

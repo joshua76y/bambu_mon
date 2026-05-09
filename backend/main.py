@@ -19,6 +19,14 @@ from .config import Config
 from .discovery import discover_printers
 from .printer_manager import PrinterManager
 from .ftp_client import PrinterFTPClient
+from .bambu_cloud import (
+    BambuCloudClient,
+    CodeRequiredError,
+    TfaCodeRequiredError,
+    CodeExpiredError,
+    CodeIncorrectError,
+    CloudflareError,
+)
 
 logging.basicConfig(
     level=logging.INFO,
@@ -35,6 +43,8 @@ class PrinterAddRequest(BaseModel):
     ip: str
     access_code: str
     model: str = ""
+    cloud_mode: bool = False
+    cloud_host: str = ""
 
 
 class CommandRequest(BaseModel):
@@ -88,6 +98,20 @@ class NotificationRequest(BaseModel):
     chat_id: Optional[str] = None
 
 
+# ── Cloud Auth Models ─────────────────────────────────
+
+
+class CloudLoginRequest(BaseModel):
+    email: str
+    password: str
+    region: str = "Global"
+
+
+class CloudVerifyRequest(BaseModel):
+    code: str
+    verify_type: str = "code"  # "code" or "tfa"
+
+
 # ── WebSocket Connection Manager ────────────────────────────────
 
 
@@ -122,6 +146,8 @@ config = Config()
 ws_manager = ConnectionManager()
 printer_manager: Optional[PrinterManager] = None
 notification_config: Dict[str, dict] = {}  # serial -> notification config
+cloud_client: Optional[BambuCloudClient] = None
+cloud_credentials: Dict[str, str] = {}  # cloud username/token for reconnection
 
 
 def on_printer_status(serial: str, data: dict):
@@ -187,7 +213,11 @@ async def _send_notification(serial: str, status: str, print_info: dict):
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    global printer_manager
+    global printer_manager, cloud_credentials
+
+    # Load saved cloud credentials
+    cloud_credentials = _load_cloud_credentials()
+
     logger.info("Starting Bambu Monitor...")
 
     frontend_dist = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "frontend", "dist")
@@ -198,7 +228,10 @@ async def lifespan(app: FastAPI):
         logger.warning("Frontend dist not found. Build with: cd frontend && npm run build")
 
     printer_manager = PrinterManager(config=config, status_callback=on_printer_status)
-    printer_manager.load_from_config()
+    printer_manager.load_from_config(
+        cloud_username=cloud_credentials.get("username", ""),
+        cloud_token=cloud_credentials.get("token", ""),
+    )
 
     yield
 
@@ -236,16 +269,38 @@ async def get_printers():
             "access_code": p["access_code"],
             "connected": status_info.get("connected", False),
             "status": status_info.get("status", {}),
+            "cloud_mode": p.get("cloud_mode", False),
+            "cloud_host": p.get("cloud_host", ""),
         })
     return {"printers": result}
 
 
 @app.post("/api/printers")
 async def add_printer(req: PrinterAddRequest):
-    p = config.add_printer(req.name, req.serial, req.ip, req.access_code, req.model)
+    cloud_host = ""
+    if req.cloud_mode:
+        cloud_host = req.cloud_host or cloud_client.cloud_mqtt_host if cloud_client else ""
+
+    p = config.add_printer(
+        name=req.name,
+        serial=req.serial,
+        ip=req.ip,
+        access_code=req.access_code,
+        cloud_mode=req.cloud_mode,
+        cloud_host=cloud_host,
+    )
     if printer_manager:
-        printer_manager.add_printer(req.serial, req.ip, req.access_code)
-    logger.info("Added printer: %s (%s)", req.name, req.serial)
+        printer_manager.add_printer(
+            serial=req.serial,
+            ip=req.ip,
+            access_code=req.access_code,
+            cloud_mode=req.cloud_mode,
+            cloud_host=cloud_host,
+            cloud_username=cloud_credentials.get("username", ""),
+            cloud_token=cloud_credentials.get("token", ""),
+        )
+    logger.info("Added printer: %s (%s)%s", req.name, req.serial,
+                " [cloud]" if req.cloud_mode else "")
     return {"success": True, "printer": p}
 
 
@@ -608,6 +663,143 @@ async def reboot_printer(serial: str):
     return {"success": success}
 
 
+# ── Cloud Credentials Persistence ─────────────────────
+
+CLOUD_CRED_PATH = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "..", "config", "cloud_credentials.json"
+)
+
+
+def _save_cloud_credentials(data: dict):
+    os.makedirs(os.path.dirname(CLOUD_CRED_PATH), exist_ok=True)
+    with open(CLOUD_CRED_PATH, "w") as f:
+        json.dump(data, f, indent=2)
+
+
+def _load_cloud_credentials() -> dict:
+    try:
+        with open(CLOUD_CRED_PATH, "r") as f:
+            return json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return {}
+
+
+# ── Cloud API Endpoints ──────────────────────────────
+
+
+@app.post("/api/cloud/login")
+async def cloud_login(req: CloudLoginRequest):
+    """Step 1: Login to Bambu Cloud with email and password."""
+    global cloud_client, cloud_credentials
+    cloud_client = BambuCloudClient()
+    try:
+        result = cloud_client.login(req.email, req.password, req.region)
+        # Success - get device list
+        devices = cloud_client.get_device_list()
+        cloud_credentials = {
+            "username": cloud_client.username,
+            "token": cloud_client.auth_token,
+            "region": cloud_client.region,
+            "email": req.email,
+        }
+        _save_cloud_credentials(cloud_credentials)
+        return {"result": result, "devices": devices, "username": cloud_client.username}
+    except CodeRequiredError as e:
+        # Request verification code automatically
+        cloud_client.request_verification_code()
+        return {"result": "verify_code_required", "message": str(e)}
+    except TfaCodeRequiredError:
+        return {"result": "tfa_required", "message": "2FA code required"}
+    except CloudflareError as e:
+        return {"result": "error", "message": f"Cloudflare challenge: {e}"}
+    except PermissionError as e:
+        return {"result": "error", "message": str(e)}
+
+
+@app.post("/api/cloud/request-code")
+async def cloud_request_code():
+    """Request email verification code."""
+    global cloud_client
+    if not cloud_client:
+        return {"result": "error", "message": "Not logged in"}
+    try:
+        cloud_client.request_verification_code()
+        return {"result": "success", "message": "Code sent"}
+    except Exception as e:
+        return {"result": "error", "message": str(e)}
+
+
+@app.post("/api/cloud/verify")
+async def cloud_verify(req: CloudVerifyRequest):
+    """Step 2: Verify with code (email/SMS) or 2FA."""
+    global cloud_client, cloud_credentials
+    if not cloud_client:
+        return {"result": "error", "message": "Not logged in"}
+    try:
+        if req.verify_type == "tfa":
+            cloud_client.login_with_2fa(req.code)
+        else:
+            cloud_client.login_with_code(req.code)
+
+        # Login successful - get device list
+        devices = cloud_client.get_device_list()
+        cloud_credentials = {
+            "username": cloud_client.username,
+            "token": cloud_client.auth_token,
+            "region": cloud_client.region,
+            "email": cloud_client.email if hasattr(cloud_client, 'email') else "",
+        }
+        _save_cloud_credentials(cloud_credentials)
+        return {"result": "success", "devices": devices, "username": cloud_client.username}
+    except CodeExpiredError as e:
+        return {"result": "code_expired", "message": str(e)}
+    except CodeIncorrectError as e:
+        return {"result": "code_incorrect", "message": str(e)}
+    except PermissionError as e:
+        return {"result": "error", "message": str(e)}
+
+
+@app.get("/api/cloud/devices")
+async def cloud_devices():
+    """Get device list from Bambu Cloud."""
+    global cloud_client
+    if not cloud_client or not cloud_client.logged_in:
+        return {"result": "error", "message": "Not logged in"}
+    try:
+        devices = cloud_client.get_device_list()
+        return {"result": "success", "devices": devices}
+    except PermissionError:
+        return {"result": "error", "message": "Auth expired. Please login again."}
+
+
+@app.post("/api/cloud/add")
+async def cloud_add_printer(req: PrinterAddRequest):
+    """Add a printer from Bambu Cloud to local config."""
+    global cloud_client, cloud_credentials
+    cloud_host = cloud_client.cloud_mqtt_host if cloud_client else ""
+
+    p = config.add_printer(
+        name=req.name,
+        serial=req.serial,
+        ip=req.ip,
+        access_code=req.access_code,
+        cloud_mode=True,
+        cloud_host=cloud_host,
+    )
+    if printer_manager:
+        printer_manager.add_printer(
+            serial=req.serial,
+            ip=req.ip,
+            access_code=req.access_code,
+            cloud_mode=True,
+            cloud_host=cloud_host,
+            cloud_username=cloud_credentials.get("username", ""),
+            cloud_token=cloud_credentials.get("token", ""),
+        )
+    logger.info("Added cloud printer: %s (%s)", req.name, req.serial)
+    return {"success": True, "printer": p}
+
+
 # ── Health Check ──────────────────────────────────────────
 
 @app.get("/api/health")
@@ -634,6 +826,7 @@ async def websocket_endpoint(websocket: WebSocket):
                 "connected": info.get("connected", False),
                 "name": printer_config.get("name", serial) if printer_config else serial,
                 "ip": printer_config.get("ip", "") if printer_config else "",
+                "cloud_mode": printer_config.get("cloud_mode", False) if printer_config else False,
             }
         await websocket.send_json({"type": "initial_status", "printers": enriched})
 

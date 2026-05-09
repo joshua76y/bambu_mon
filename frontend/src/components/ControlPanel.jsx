@@ -13,7 +13,7 @@ import PauseIcon from '@mui/icons-material/Pause';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import StopIcon from '@mui/icons-material/Stop';
 import LightModeIcon from '@mui/icons-material/LightMode';
-import LightModeOffIcon from '@mui/icons-material/LightModeOff';
+import DarkModeIcon from '@mui/icons-material/DarkMode';
 import SpeedIcon from '@mui/icons-material/Speed';
 import ThermostatIcon from '@mui/icons-material/Thermostat';
 import AirIcon from '@mui/icons-material/Air';
@@ -267,7 +267,7 @@ export default function ControlPanel({ serial, gcodeState }) {
       <Button
         variant={lightOn ? 'contained' : 'outlined'}
         color={lightOn ? 'warning' : 'inherit'}
-        startIcon={lightOn ? <LightModeIcon /> : <LightModeOffIcon />}
+        startIcon={lightOn ? <LightModeIcon /> : <DarkModeIcon />}
         onClick={toggleLight}
         disabled={loading || lightOn === null}
         size="large"

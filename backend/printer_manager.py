@@ -65,8 +65,27 @@ class PrinterManager:
                 record["status"] = gcode_state
                 logger.info("Print %s: %s on %s", gcode_state, record["file"], serial)
 
-    def add_printer(self, serial: str, ip: str, access_code: str) -> bool:
-        """Create and start a printer client and associated services."""
+    def add_printer(
+        self,
+        serial: str,
+        ip: str,
+        access_code: str,
+        cloud_mode: bool = False,
+        cloud_host: str = "",
+        cloud_username: str = "",
+        cloud_token: str = "",
+    ) -> bool:
+        """Create and start a printer client and associated services.
+
+        Args:
+            serial: Printer serial number
+            ip: Printer IP address (local mode) or cloud host (cloud mode)
+            access_code: Printer access code
+            cloud_mode: If True, connect via Bambu Cloud MQTT
+            cloud_host: Cloud MQTT host (e.g. cn.mqtt.bambulab.com)
+            cloud_username: Cloud MQTT username (e.g. "u_1234567890")
+            cloud_token: Cloud JWT auth token
+        """
         if serial in self._printers:
             logger.warning("Printer %s already exists, updating connection", serial)
             self.remove_printer(serial)
@@ -77,18 +96,24 @@ class PrinterManager:
             ip=ip,
             access_code=access_code,
             callback=self._on_printer_status,
+            cloud_mode=cloud_mode,
+            cloud_host=cloud_host,
+            cloud_username=cloud_username,
+            cloud_token=cloud_token,
         )
         self._printers[serial] = client
 
-        # Camera client (port 6000)
-        camera = CameraClient(hostname=ip, access_code=access_code)
-        self._cameras[serial] = camera
+        if not cloud_mode:
+            # Camera client (port 6000) - only works in local mode
+            camera = CameraClient(hostname=ip, access_code=access_code)
+            self._cameras[serial] = camera
 
-        # FTP client (port 990)
-        ftp = PrinterFTPClient(server_ip=ip, access_code=access_code)
-        self._ftp_clients[serial] = ftp
+            # FTP client (port 990) - only works in local mode
+            ftp = PrinterFTPClient(server_ip=ip, access_code=access_code)
+            self._ftp_clients[serial] = ftp
 
-        logger.info("Added printer %s at %s", serial, ip)
+        mode_label = "cloud" if cloud_mode else "local"
+        logger.info("Added printer %s in %s mode at %s", serial, mode_label, ip)
         return True
 
     def remove_printer(self, serial: str) -> bool:
@@ -173,16 +198,31 @@ class PrinterManager:
         else:
             self._print_history.clear()
 
-    def load_from_config(self) -> int:
-        """Load printers from config file and connect to them."""
+    def load_from_config(self, cloud_username: str = "", cloud_token: str = "") -> int:
+        """Load printers from config file and connect to them.
+
+        Args:
+            cloud_username: Optional cloud MQTT username for cloud-mode printers
+            cloud_token: Optional cloud JWT token for cloud-mode printers
+        """
         printers = self._config.get_all()
         count = 0
         for p in printers:
             serial = p.get("serial", "")
             ip = p.get("ip", "")
             access_code = p.get("access_code", "")
+            cloud_mode = p.get("cloud_mode", False)
+            cloud_host = p.get("cloud_host", "")
             if serial and ip and access_code:
-                self.add_printer(serial, ip, access_code)
+                self.add_printer(
+                    serial=serial,
+                    ip=ip,
+                    access_code=access_code,
+                    cloud_mode=cloud_mode,
+                    cloud_host=cloud_host,
+                    cloud_username=cloud_username,
+                    cloud_token=cloud_token,
+                )
                 count += 1
         logger.info("Loaded %d printers from config", count)
         return count

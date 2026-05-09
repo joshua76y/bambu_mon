@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
   Badge,
-  BarChartIcon,
   Box,
   Button,
   Card,

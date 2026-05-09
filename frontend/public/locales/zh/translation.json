@@ -102,5 +102,43 @@
   "lang": {
     "switchToEn": "EN",
     "switchToZh": "中文"
+  },
+  "cloud": {
+    "title": "拓竹云",
+    "loginTitle": "通过拓竹云添加打印机",
+    "email": "邮箱",
+    "password": "密码",
+    "region": "地区",
+    "regionChina": "中国",
+    "regionGlobal": "全球",
+    "login": "登录",
+    "loggingIn": "登录中...",
+    "codeTitle": "输入验证码",
+    "codePlaceholder": "请输入邮箱收到的验证码",
+    "verifyCode": "验证",
+    "requestCode": "发送验证码",
+    "codeSent": "验证码已发送",
+    "tfaTitle": "双因素认证",
+    "tfaPlaceholder": "请输入2FA验证码",
+    "verifyTfa": "验证2FA",
+    "selectPrinter": "选择要添加的打印机",
+    "addToLocal": "添加到本地",
+    "noDevices": "该账号下没有关联的打印机",
+    "loginFailed": "登录失败",
+    "authExpired": "认证已过期，请重新登录",
+    "addSuccess": "打印机已通过云添加",
+    "addFailed": "添加失败"
+  },
+  "kiosk": {
+    "title": "Kiosk 模式",
+    "enable": "启用 Kiosk 模式",
+    "disable": "退出 Kiosk 模式",
+    "description": "全屏触控模式，适配5寸触摸屏",
+    "reboot": "重启",
+    "pause": "暂停",
+    "resume": "继续",
+    "stop": "停止",
+    "light": "灯光",
+    "noCamera": "云模式不支持摄像头"
   }
 }
