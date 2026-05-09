@@ -1,0 +1,25 @@
+# Bambu Monitor - Python 后端依赖
+# 适用于树莓派 Raspbian / Ubuntu / Debian
+
+# Web 框架
+fastapi==0.115.0
+uvicorn[standard]==0.30.0
+
+# MQTT 客户端（拓竹打印机状态推送）
+paho-mqtt==2.1.0
+
+# HTTP 客户端
+requests==2.32.3
+
+# mDNS 服务发现（自动发现打印机）
+zeroconf==0.132.0
+
+# 数据验证
+pydantic==2.9.0
+
+# SSL/TLS 支持（摄像头 + FTPS）
+# ssl 和 ftplib 是 Python 内置模块，无需额外安装
+# cryptography 被 paho-mqtt 和 zeroconf 间接依赖，会被自动安装
+
+# WebSocket 支持（uvicorn[standard] 已包含）
+# aiofiles, websockets 等由 uvicorn[standard] 提供

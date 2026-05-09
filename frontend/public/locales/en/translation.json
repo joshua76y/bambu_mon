@@ -1,0 +1,106 @@
+{
+  "app": {
+    "title": "Bambu Monitor",
+    "monitor": "Monitor",
+    "settings": "Settings",
+    "history": "History",
+    "notifications": "Notifications"
+  },
+  "printer": {
+    "add": "Add Printer",
+    "discover": "Discover Printers",
+    "noPrinters": "No printers configured",
+    "addHint": "Go to Settings to add printers",
+    "connected": "Connected",
+    "disconnected": "Disconnected",
+    "connecting": "Connecting...",
+    "onlineCount": "{count}/{total} online"
+  },
+  "status": {
+    "IDLE": "Idle",
+    "RUNNING": "Printing",
+    "PAUSE": "Paused",
+    "FINISH": "Completed",
+    "FAILED": "Failed",
+    "PREPARE": "Preparing",
+    "SLICING": "Slicing",
+    "TRANSFERRING": "Transferring"
+  },
+  "control": {
+    "printControl": "Print Control",
+    "pause": "Pause",
+    "resume": "Resume",
+    "stop": "Stop",
+    "confirmStop": "Are you sure to stop printing?",
+    "confirmReboot": "Are you sure to reboot the printer?",
+    "confirmCalibrate": "Are you sure to run calibration?"
+  },
+  "light": {
+    "control": "Light Control",
+    "turnOn": "Turn Light On",
+    "turnOff": "Turn Light Off",
+    "gettingState": "Getting light state..."
+  },
+  "speed": {
+    "title": "Print Speed",
+    "slowest": "Slowest",
+    "slow": "Slow",
+    "fast": "Fast",
+    "fastest": "Fastest"
+  },
+  "temperature": {
+    "title": "Temperature",
+    "nozzle": "Nozzle",
+    "bed": "Bed",
+    "set": "Set Temperature"
+  },
+  "fan": {
+    "title": "Fan Speed",
+    "partCooling": "Part Cooling",
+    "aux": "Aux",
+    "chamber": "Chamber"
+  },
+  "ams": {
+    "title": "AMS Filament",
+    "humidity": "Humidity",
+    "empty": "Empty",
+    "loadFilament": "Load Filament",
+    "unloadFilament": "Unload Filament"
+  },
+  "system": {
+    "title": "System",
+    "calibrate": "Calibrate",
+    "reboot": "Reboot"
+  },
+  "camera": {
+    "title": "Camera",
+    "start": "Start Camera",
+    "stop": "Stop Camera",
+    "noSignal": "No Signal"
+  },
+  "history": {
+    "title": "Print History",
+    "file": "File",
+    "startTime": "Start Time",
+    "endTime": "End Time",
+    "status": "Status",
+    "clear": "Clear History",
+    "confirmClear": "Are you sure to clear all history?",
+    "noHistory": "No print history"
+  },
+  "notify": {
+    "title": "Notification Settings",
+    "type": "Notification Type",
+    "webhook": "Webhook",
+    "wechat": "WeChat Work",
+    "telegram": "Telegram",
+    "webhookUrl": "Webhook URL",
+    "chatId": "Chat ID",
+    "botToken": "Bot Token",
+    "save": "Save Settings"
+  },
+  "lang": {
+    "switchToEn": "EN",
+    "switchToZh": "中文"
+  }
+}

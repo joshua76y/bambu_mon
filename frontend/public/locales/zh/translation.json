@@ -1,0 +1,106 @@
+{
+  "app": {
+    "title": "Bambu Monitor",
+    "monitor": "监控",
+    "settings": "设置",
+    "history": "历史",
+    "notifications": "通知"
+  },
+  "printer": {
+    "add": "添加打印机",
+    "discover": "发现打印机",
+    "noPrinters": "没有已配置的打印机",
+    "addHint": "前往设置页面添加打印机",
+    "connected": "已连接",
+    "disconnected": "已断开",
+    "connecting": "连接中...",
+    "onlineCount": "{count}/{total} 在线"
+  },
+  "status": {
+    "IDLE": "空闲",
+    "RUNNING": "打印中",
+    "PAUSE": "已暂停",
+    "FINISH": "已完成",
+    "FAILED": "失败",
+    "PREPARE": "准备中",
+    "SLICING": "切片中",
+    "TRANSFERRING": "传输中"
+  },
+  "control": {
+    "printControl": "打印控制",
+    "pause": "暂停",
+    "resume": "恢复",
+    "stop": "停止",
+    "confirmStop": "确定要停止打印吗？",
+    "confirmReboot": "确定要重启打印机吗？",
+    "confirmCalibrate": "确定要运行打印机校准吗？"
+  },
+  "light": {
+    "control": "灯光控制",
+    "turnOn": "打开灯光",
+    "turnOff": "关闭灯光",
+    "gettingState": "获取灯光状态..."
+  },
+  "speed": {
+    "title": "打印速度",
+    "slowest": "最慢",
+    "slow": "慢速",
+    "fast": "快速",
+    "fastest": "最快"
+  },
+  "temperature": {
+    "title": "温度设置",
+    "nozzle": "喷嘴温度",
+    "bed": "热床温度",
+    "set": "设置温度"
+  },
+  "fan": {
+    "title": "风扇速度",
+    "partCooling": "部分冷却风扇",
+    "aux": "辅助风扇",
+    "chamber": "腔室风扇"
+  },
+  "ams": {
+    "title": "AMS 料盘",
+    "humidity": "湿度",
+    "empty": "空",
+    "loadFilament": "加载线材",
+    "unloadFilament": "卸载线材"
+  },
+  "system": {
+    "title": "系统命令",
+    "calibrate": "校准",
+    "reboot": "重启"
+  },
+  "camera": {
+    "title": "摄像头",
+    "start": "开启摄像头",
+    "stop": "关闭摄像头",
+    "noSignal": "无信号"
+  },
+  "history": {
+    "title": "打印历史",
+    "file": "文件",
+    "startTime": "开始时间",
+    "endTime": "结束时间",
+    "status": "状态",
+    "clear": "清除历史",
+    "confirmClear": "确定要清除所有历史记录吗？",
+    "noHistory": "暂无打印历史"
+  },
+  "notify": {
+    "title": "通知设置",
+    "type": "通知类型",
+    "webhook": "Webhook",
+    "wechat": "企业微信",
+    "telegram": "Telegram",
+    "webhookUrl": "Webhook URL",
+    "chatId": "Chat ID",
+    "botToken": "Bot Token",
+    "save": "保存设置"
+  },
+  "lang": {
+    "switchToEn": "EN",
+    "switchToZh": "中文"
+  }
+}

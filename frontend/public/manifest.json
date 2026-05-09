@@ -1,0 +1,25 @@
+{
+  "name": "Bambu Monitor - 拓竹打印机监控",
+  "short_name": "BambuMon",
+  "description": "局域网拓竹3D打印机监控与控制面板",
+  "theme_color": "#121212",
+  "background_color": "#121212",
+  "display": "standalone",
+  "orientation": "landscape",
+  "scope": "/",
+  "start_url": "/",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "screenshots": [],
+  "categories": ["utilities", "productivity"]
+}
