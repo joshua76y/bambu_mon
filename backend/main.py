@@ -96,6 +96,7 @@ class NotificationRequest(BaseModel):
     type: str  # "wechat" | "telegram" | "webhook"
     webhook_url: Optional[str] = None
     chat_id: Optional[str] = None
+    bot_token: Optional[str] = None
 
 
 # ── Cloud Auth Models ─────────────────────────────────
@@ -213,10 +214,11 @@ async def _send_notification(serial: str, status: str, print_info: dict):
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    global printer_manager, cloud_credentials
+    global printer_manager, cloud_credentials, notification_config
 
-    # Load saved cloud credentials
+    # Load saved configs
     cloud_credentials = _load_cloud_credentials()
+    notification_config = _load_notification_config()
 
     logger.info("Starting Bambu Monitor...")
 
@@ -489,7 +491,9 @@ async def set_notification(serial: str, req: NotificationRequest):
         "type": req.type,
         "webhook_url": req.webhook_url,
         "chat_id": req.chat_id,
+        "bot_token": req.bot_token,
     }
+    _save_notification_config()
     return {"success": True}
 
 
@@ -663,10 +667,13 @@ async def reboot_printer(serial: str):
     return {"success": success}
 
 
-# ── Cloud Credentials Persistence ─────────────────────
+# ── Cloud Credentials & Notification Config Persistence ───
 
 CLOUD_CRED_PATH = os.path.join(
     os.path.dirname(os.path.abspath(__file__)), "..", "config", "cloud_credentials.json"
+)
+NOTIFY_CONFIG_PATH = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "..", "config", "notifications.json"
 )
 
 
@@ -679,6 +686,20 @@ def _save_cloud_credentials(data: dict):
 def _load_cloud_credentials() -> dict:
     try:
         with open(CLOUD_CRED_PATH, "r") as f:
+            return json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return {}
+
+
+def _save_notification_config():
+    os.makedirs(os.path.dirname(NOTIFY_CONFIG_PATH), exist_ok=True)
+    with open(NOTIFY_CONFIG_PATH, "w") as f:
+        json.dump(notification_config, f, indent=2)
+
+
+def _load_notification_config() -> dict:
+    try:
+        with open(NOTIFY_CONFIG_PATH, "r") as f:
             return json.load(f)
     except (FileNotFoundError, json.JSONDecodeError):
         return {}

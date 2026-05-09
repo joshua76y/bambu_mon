@@ -23,3 +23,6 @@ pydantic==2.9.0
 
 # WebSocket 支持（uvicorn[standard] 已包含）
 # aiofiles, websockets 等由 uvicorn[standard] 提供
+
+# 文件上传（FastAPI UploadFile 必需）
+python-multipart==0.0.12

@@ -11,7 +11,7 @@ class Config:
     def __init__(self, config_path: Optional[str] = None):
         if config_path is None:
             config_path = os.path.join(
-                os.path.dirname(os.path.abspath(__file__)), "..", "config.json"
+                os.path.dirname(os.path.abspath(__file__)), "..", "config", "config.json"
             )
         self.config_path = os.path.abspath(config_path)
         self._data = {"printers": []}

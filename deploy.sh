@@ -100,16 +100,11 @@ DATA_DIR="$APP_DIR/data"
 mkdir -p "$CONFIG_DIR" "$DATA_DIR"
 
 # 如果不存在配置文件，创建默认配置
-CONFIG_FILE="$CONFIG_DIR/printers.json"
+CONFIG_FILE="$CONFIG_DIR/config.json"
 if [ ! -f "$CONFIG_FILE" ]; then
     cat > "$CONFIG_FILE" << 'JSONEOF'
 {
-  "printers": [],
-  "notify": {
-    "enabled": false,
-    "type": "webhook",
-    "webhook_url": ""
-  }
+  "printers": []
 }
 JSONEOF
     echo "  ✓ 默认配置文件已创建: $CONFIG_FILE"

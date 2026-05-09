@@ -11,13 +11,14 @@ export default defineConfig({
       manifest: {
         name: 'Bambu Monitor',
         short_name: 'BambuMon',
-        description: '拓竹3D打印机监控面板',
+        description: '拓竹3D打印机监控面板 - 支持触屏Kiosk模式',
         theme_color: '#121212',
         bg_color: '#121212',
         display: 'standalone',
+        display_override: ['fullscreen', 'minimal-ui'],
         orientation: 'landscape',
         scope: '/',
-        start_url: '/',
+        start_url: '/?kiosk=1',
         icons: [
           {
             src: '/icon-192.png',
